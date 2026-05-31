@@ -16,6 +16,7 @@ export default function App() {
   const [filter, setFilter] = useState(
     localStorage.getItem('taskFilter') || 'all'
   );
+  const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [taskToDelete, setTaskToDelete] = useState(null);
 
@@ -103,16 +104,19 @@ export default function App() {
   };
 
   const filteredTasks = tasks.filter((task) => {
-    if (filter === 'active') {
-      return !task.completed;
-    }
+  const matchesFilter =
+    filter === 'active'
+      ? !task.completed
+      : filter === 'completed'
+        ? task.completed
+        : true;
 
-    if (filter === 'completed') {
-      return task.completed;
-    }
+  const matchesSearch = task.title
+    .toLowerCase()
+    .includes(search.toLowerCase());
 
-    return true;
-  });
+  return matchesFilter && matchesSearch;
+});
 
   const pendingTasks = tasks.filter(
     (task) => !task.completed
@@ -134,6 +138,15 @@ export default function App() {
           currentFilter={filter}
           onChangeFilter={setFilter}
         />
+
+        <input
+        className='search-input'
+        type ="text"
+        placeholder='Search tasks...'
+        value={search}
+        onChange={(event) => setSearch(event.target.value)}
+        />
+
 
         <p className="task-counter">
           Pending tasks: {pendingTasks}
