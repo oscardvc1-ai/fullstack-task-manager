@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { FaEdit, FaTrash } from 'react-icons/fa';
 
 export default function TaskItem({
   task,
@@ -31,7 +32,9 @@ export default function TaskItem({
             autoFocus
           />
 
-          <button type="submit">Save</button>
+          <button type="submit">
+            Save
+          </button>
         </form>
       ) : (
         <>
@@ -50,19 +53,29 @@ export default function TaskItem({
             </span>
           </label>
 
+          <span
+            className={
+              task.completed
+                ? 'status completed'
+                : 'status pending'
+            }
+          >
+            {task.completed ? 'Completed' : 'Pending'}
+          </span>
+
           <div className="task-actions">
             <button
               className="edit-btn"
               onClick={() => setIsEditing(true)}
             >
-              Edit
+              <FaEdit />
             </button>
 
             <button
               className="delete-btn"
               onClick={() => onDeleteTask(task._id)}
             >
-              Delete
+              <FaTrash />
             </button>
           </div>
         </>

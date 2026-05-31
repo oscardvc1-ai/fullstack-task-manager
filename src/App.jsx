@@ -17,10 +17,12 @@ export default function App() {
     localStorage.getItem('taskFilter') || 'all'
   );
   const [loading, setLoading] = useState(true);
+  const [taskToDelete, setTaskToDelete] = useState(null);
 
   useEffect(() => {
     loadTasks();
   }, []);
+
   useEffect(() => {
     localStorage.setItem('taskFilter', filter);
   }, [filter]);
@@ -68,12 +70,22 @@ export default function App() {
     );
   };
 
-  const removeTask = async (id) => {
-    await deleteTask(id);
+  const requestDeleteTask = (id) => {
+    setTaskToDelete(id);
+  };
+
+  const confirmDeleteTask = async () => {
+    await deleteTask(taskToDelete);
 
     setTasks(
-      tasks.filter((task) => task._id !== id)
+      tasks.filter((task) => task._id !== taskToDelete)
     );
+
+    setTaskToDelete(null);
+  };
+
+  const cancelDeleteTask = () => {
+    setTaskToDelete(null);
   };
 
   const clearCompleted = async () => {
@@ -126,6 +138,22 @@ export default function App() {
         <p className="task-counter">
           Pending tasks: {pendingTasks}
         </p>
+        <div className="stats">
+          <div className="stat-box">
+            <h3>{tasks.length}</h3>
+            <p>Total</p>
+          </div>
+        
+        <div className="stat-box">
+          <h3>{pendingTasks}</h3>
+          <p>Pending</p>
+        </div>
+
+        <div className="stat-box">
+          <h3>{tasks.filter(task => task.completed).length}</h3>
+          <p>Completed</p>
+        </div>
+        </div>
 
         <button
           className="clear-btn"
@@ -135,25 +163,62 @@ export default function App() {
         </button>
 
         {loading ? (
-          <div className='loading'>
+          <div className="loading">
             Loading tasks...
           </div>
         ) : (
-
-        <TaskList
-          tasks={filteredTasks}
-          onToggleTask={toggleTask}
-          onDeleteTask={removeTask}
-          onUpdateTask={editTask}
-        />
+          <TaskList
+            tasks={filteredTasks}
+            onToggleTask={toggleTask}
+            onDeleteTask={requestDeleteTask}
+            onUpdateTask={editTask}
+          />
         )}
       </section>
+
       <footer className="footer">
         <p>© 2026 Óscar Díaz Valero Castro</p>
-        <p>Built with React, Node.js, Express and MongoDB</p>
-        <a href="https://github.com/oscardvc1-ai/fullstack-task-manager"
-        target="_blank" rel="noreferrer">GitHub Repository</a>
+
+        <p>
+          Built with React, Node.js, Express and MongoDB
+        </p>
+
+        <a
+          href="https://github.com/oscardvc1-ai/fullstack-task-manager"
+          target="_blank"
+          rel="noreferrer"
+        >
+          GitHub Repository
+        </a>
       </footer>
+
+      {taskToDelete && (
+        <div className="modal-overlay">
+          <div className="modal">
+            <h2>Delete task?</h2>
+
+            <p>
+              This action cannot be undone.
+            </p>
+
+            <div className="modal-actions">
+              <button
+                className="cancel-btn"
+                onClick={cancelDeleteTask}
+              >
+                Cancel
+              </button>
+
+              <button
+                className="confirm-btn"
+                onClick={confirmDeleteTask}
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }
